@@ -1,10 +1,94 @@
-<h2>Your Points: {{ points }}</h2>
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
 
-<p>{{ message }}</p>
+<style>
+body{
+  margin:0;
+  font-family:monospace;
+  background:linear-gradient(135deg,#ffffff,#e9fffb);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  background:white;
+  border:2px solid #00f5d4;
+  box-shadow:0 0 25px #00f5d4;
+  padding:30px;
+  border-radius:15px;
+  width:350px;
+  text-align:center;
+}
+
+h2{
+  color:#00bfa6;
+}
+
+.points{
+  font-size:24px;
+  margin:10px 0;
+  color:#000;
+}
+
+input{
+  width:90%;
+  padding:10px;
+  border:1px solid #00f5d4;
+  outline:none;
+  margin-top:10px;
+  border-radius:8px;
+}
+
+button{
+  margin-top:10px;
+  width:100%;
+  padding:10px;
+  border:none;
+  background:#00f5d4;
+  font-weight:bold;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+button:hover{
+  box-shadow:0 0 10px #00f5d4;
+}
+
+a{
+  display:block;
+  margin-top:10px;
+  color:#00bfa6;
+  text-decoration:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>SMART DASHBOARD</h2>
+
+<div class="points">
+Points: {{ points }}
+</div>
+
+<p style="color:black;">{{ message }}</p>
 
 <form method="POST">
-  <input name="code" placeholder="Enter Code">
-  <button>Redeem</button>
+<input name="code" placeholder="Enter Code">
+<button>Redeem</button>
 </form>
 
+<a href="/rewards">🎁 Rewards Store</a>
 <a href="/logout">Logout</a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<style>
+body{
+  margin:0;
+  font-family:monospace;
+  background:linear-gradient(135deg,#ffffff,#e8fffb);
+  padding:20px;
+  color:#00bfa6;
+}
+
+h1{
+  text-align:center;
+  color:#00bfa6;
+}
+
+.section{
+  background:white;
+  border:2px solid #00f5d4;
+  box-shadow:0 0 20px #00f5d4;
+  padding:15px;
+  margin:15px;
+  border-radius:12px;
+}
+
+input{
+  padding:8px;
+  margin:5px;
+  border:1px solid #00f5d4;
+  border-radius:5px;
+}
+
+button{
+  padding:8px 12px;
+  background:#00f5d4;
+  border:none;
+  cursor:pointer;
+  border-radius:5px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+td,th{
+  border:1px solid #00f5d4;
+  padding:8px;
+  text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>ADMIN CONTROL PANEL</h1>
+
+<!-- ADD CODE -->
+<div class="section">
+<h3>Add Custom Code</h3>
+<form method="POST" action="/admin/add_code">
+<input name="code" placeholder="CODE">
+<input name="points" placeholder="POINTS">
+<button>Add</button>
+</form>
+</div>
+
+<!-- ADD REWARD -->
+<div class="section">
+<h3>Add Reward</h3>
+<form method="POST" action="/admin/add_reward">
+<input name="name" placeholder="Reward Name">
+<input name="cost" placeholder="Cost">
+<button>Add</button>
+</form>
+</div>
+
+<!-- CODES -->
+<div class="section">
+<h3>Codes</h3>
+<table>
+<tr><th>Code</th><th>Points</th><th>Used</th></tr>
+{% for c in codes %}
+<tr>
+<td>{{ c[0] }}</td>
+<td>{{ c[1] }}</td>
+<td>{{ c[2] }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<!-- USERS -->
+<div class="section">
+<h3>Users</h3>
+<table>
+<tr><th>User</th><th>Points</th></tr>
+{% for u in users %}
+<tr>
+<td>{{ u[1] }}</td>
+<td>{{ u[3] }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+<!-- REWARDS -->
+<div class="section">
+<h3>Rewards</h3>
+<table>
+<tr><th>Name</th><th>Cost</th></tr>
+{% for r in rewards %}
+<tr>
+<td>{{ r[1] }}</td>
+<td>{{ r[2] }}</td>
+</tr>
+{% endfor %}
+</table>
+</div>
+
+</body>
+</html>

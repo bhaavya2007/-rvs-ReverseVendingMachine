@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Rewards Store</title>
+
+<style>
+body{
+  margin:0;
+  font-family:monospace;
+  background:linear-gradient(135deg,#ffffff,#e9fffb);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  background:white;
+  border:2px solid #00f5d4;
+  box-shadow:0 0 25px #00f5d4;
+  padding:25px;
+  border-radius:15px;
+  width:400px;
+  text-align:center;
+}
+
+h2{
+  color:#00bfa6;
+}
+
+.reward{
+  border:1px solid #00f5d4;
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+button{
+  background:#00f5d4;
+  border:none;
+  padding:8px;
+  width:100%;
+  margin-top:5px;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+button:hover{
+  box-shadow:0 0 10px #00f5d4;
+}
+
+a{
+  display:block;
+  margin-top:10px;
+  color:#00bfa6;
+  text-decoration:none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>REWARDS STORE</h2>
+
+<p>Points: {{ points }}</p>
+
+<p style="color:green;">{{ message }}</p>
+
+{% for r, cost in rewards %}
+
+<div class="reward">
+  <form method="POST">
+    <p>{{ r }} - {{ cost }} pts</p>
+    <input type="hidden" name="reward" value="{{ r }}">
+    <input type="hidden" name="cost" value="{{ cost }}">
+    <button>Claim</button>
+  </form>
+</div>
+
+{% endfor %}
+
+<a href="/dashboard">⬅ Back</a>
+
+</div>
+
+</body>
+</html>

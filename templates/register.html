@@ -1,5 +1,66 @@
-<form method="POST">
-  <input name="username" placeholder="username">
-  <input name="password" type="password" placeholder="password">
-  <button>Register</button>
-</form>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+
+  <style>
+    body{
+      background:black;
+      color:#00ff00;
+      font-family: monospace;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      flex-direction:column;
+    }
+
+    .box{
+      border:3px solid #00ff00;
+      padding:30px;
+      box-shadow:0 0 20px #00ff00;
+      text-align:center;
+    }
+
+    input{
+      display:block;
+      margin:10px auto;
+      padding:10px;
+      width:200px;
+      background:black;
+      border:1px solid #00ff00;
+      color:#00ff00;
+    }
+
+    button{
+      padding:10px 20px;
+      background:#00ff00;
+      border:none;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    a{
+      color:#00ff00;
+      display:block;
+      margin-top:10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>REGISTER</h2>
+
+  <form method="POST">
+    <input name="username" placeholder="username">
+    <input name="password" type="password" placeholder="password">
+    <button>Register</button>
+  </form>
+
+  <a href="/login">Already have account? Login</a>
+</div>
+
+</body>
+</html>
