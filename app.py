@@ -8,16 +8,16 @@ app.secret_key = "secret123"
 
 DB = "reward.db"
 
-latest_code = "NO CODE"
-
 ADMIN_USER = "admin"
 ADMIN_PASS = "admin123"
 
 
-# ---------------- DB ----------------
+# ---------------- DATABASE ----------------
 
 def get_conn():
-    return sqlite3.connect(DB)
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 
 def init_db():
@@ -56,14 +56,16 @@ def init_db():
 init_db()
 
 
-# ---------------- AUTH ----------------
+# ---------------- HOME ----------------
 
 @app.route('/')
 def home():
     return redirect('/login')
 
 
-@app.route('/register', methods=['GET','POST'])
+# ---------------- REGISTER ----------------
+
+@app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
         u = request.form['username']
@@ -73,7 +75,7 @@ def register():
         c = conn.cursor()
 
         try:
-            c.execute("INSERT INTO users (username,password) VALUES (?,?)", (u,p))
+            c.execute("INSERT INTO users (username, password) VALUES (?, ?)", (u, p))
             conn.commit()
         except:
             return "User already exists"
@@ -84,7 +86,9 @@ def register():
     return render_template('register.html')
 
 
-@app.route('/login', methods=['GET','POST'])
+# ---------------- LOGIN ----------------
+
+@app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
         u = request.form['username']
@@ -92,7 +96,8 @@ def login():
 
         conn = get_conn()
         c = conn.cursor()
-        c.execute("SELECT * FROM users WHERE username=? AND password=?", (u,p))
+
+        c.execute("SELECT * FROM users WHERE username=? AND password=?", (u, p))
         user = c.fetchone()
         conn.close()
 
@@ -107,13 +112,16 @@ def login():
 
 # ---------------- DASHBOARD ----------------
 
-@app.route('/dashboard', methods=['GET','POST'])
+@app.route('/dashboard', methods=['GET', 'POST'])
 def dashboard():
     if 'user' not in session:
         return redirect('/login')
 
     conn = get_conn()
     c = conn.cursor()
+
+    c.execute("SELECT points FROM users WHERE username=?", (session['user'],))
+    points = c.fetchone()[0]
 
     message = ""
 
@@ -124,29 +132,24 @@ def dashboard():
         result = c.fetchone()
 
         if result:
-            points = result[1]
+            pts = result[1]
 
-            c.execute("UPDATE users SET points = points + ? WHERE username=?",
-                      (points, session['user']))
-
+            c.execute("UPDATE users SET points = points + ? WHERE username=?", (pts, session['user']))
             c.execute("UPDATE codes SET used=1 WHERE code=?", (code,))
             conn.commit()
 
-            message = f"+{points} points added"
+            message = f"+{pts} points added"
         else:
             message = "Invalid or used code"
 
-    c.execute("SELECT points FROM users WHERE username=?", (session['user'],))
-    points = c.fetchone()[0]
-
     conn.close()
 
-    return render_template('dashboard.html', points=points, message=message)
+    return render_template("dashboard.html", points=points, message=message)
 
 
-# ---------------- REWARDS (FIXED HYBRID SYSTEM) ----------------
+# ---------------- REWARDS ----------------
 
-@app.route('/rewards', methods=['GET','POST'])
+@app.route('/rewards', methods=['GET', 'POST'])
 def rewards():
     if 'user' not in session:
         return redirect('/login')
@@ -157,29 +160,26 @@ def rewards():
     c.execute("SELECT points FROM users WHERE username=?", (session['user'],))
     points = c.fetchone()[0]
 
-    message = ""
-
-    # ✅ DEFAULT REWARDS (ALWAYS AVAILABLE)
+    # default rewards
     default_rewards = [
-        ("₹10 Canteen Coupon", 50),
-        ("Free Coffee", 100),
-        ("Eco Badge Certificate", 150),
+        ("Free Coffee", 50),
+        ("₹10 Coupon", 100),
         ("₹100 Voucher", 300)
     ]
 
-    # + ADMIN ADDED REWARDS
     c.execute("SELECT name, cost FROM rewards")
     db_rewards = c.fetchall()
 
-    all_rewards = default_rewards + db_rewards
+    all_rewards = default_rewards + [(r["name"], r["cost"]) for r in db_rewards]
+
+    message = ""
 
     if request.method == 'POST':
         reward = request.form['reward']
         cost = int(request.form['cost'])
 
         if points >= cost:
-            c.execute("UPDATE users SET points = points - ? WHERE username=?",
-                      (cost, session['user']))
+            c.execute("UPDATE users SET points = points - ? WHERE username=?", (cost, session['user']))
             conn.commit()
             message = f"Claimed {reward}"
         else:
@@ -190,47 +190,36 @@ def rewards():
 
     conn.close()
 
-    return render_template("rewards.html", points=points, rewards=all_rewards, message=message)
+    return render_template("rewards.html", rewards=all_rewards, points=points, message=message)
 
 
-# ---------------- DUSTBIN ----------------
-
-@app.route('/dustbin')
-def dustbin():
-    return render_template('dustbin.html')
-
+# ---------------- ESP32 ENDPOINT (IMPORTANT FIX) ----------------
 
 @app.route('/trigger_code')
 def trigger_code():
-    global latest_code
-
     code = ''.join(random.choices(string.ascii_uppercase + string.digits, k=6))
     points = random.randint(5, 20)
 
     conn = get_conn()
     c = conn.cursor()
+
     c.execute("INSERT OR IGNORE INTO codes VALUES (?, ?, 0)", (code, points))
     conn.commit()
     conn.close()
 
-    latest_code = f"{code} ({points} pts)"
-    return latest_code
-
-
-@app.route('/get_code')
-def get_code():
-    return latest_code
+    # IMPORTANT: MUST BE PLAIN TEXT FOR ESP32
+    return f"{code} ({points})"
 
 
 # ---------------- ADMIN ----------------
 
-@app.route('/admin/login', methods=['GET','POST'])
+@app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
     if request.method == 'POST':
         if request.form['username'] == ADMIN_USER and request.form['password'] == ADMIN_PASS:
             session['admin'] = True
             return redirect('/admin')
-        return "Wrong admin credentials"
+        return "Wrong credentials"
 
     return render_template('admin_login.html')
 
@@ -243,21 +232,21 @@ def admin():
     conn = get_conn()
     c = conn.cursor()
 
-    c.execute("SELECT * FROM codes ORDER BY rowid DESC")
-    codes = c.fetchall()
-
     c.execute("SELECT * FROM users ORDER BY points DESC")
     users = c.fetchall()
+
+    c.execute("SELECT * FROM codes ORDER BY rowid DESC")
+    codes = c.fetchall()
 
     c.execute("SELECT * FROM rewards")
     rewards = c.fetchall()
 
     conn.close()
 
-    return render_template("admin.html", codes=codes, users=users, rewards=rewards)
+    return render_template("admin.html", users=users, codes=codes, rewards=rewards)
 
 
-# ---------------- ADD CUSTOM CODE ----------------
+# ---------------- ADD CODE ----------------
 
 @app.route('/admin/add_code', methods=['POST'])
 def add_code():
@@ -276,7 +265,7 @@ def add_code():
     return redirect('/admin')
 
 
-# ---------------- ADD EXTRA REWARDS ----------------
+# ---------------- ADD REWARD ----------------
 
 @app.route('/admin/add_reward', methods=['POST'])
 def add_reward():
@@ -286,7 +275,7 @@ def add_reward():
     conn = get_conn()
     c = conn.cursor()
 
-    c.execute("INSERT INTO rewards (name, cost) VALUES (?,?)",
+    c.execute("INSERT INTO rewards (name, cost) VALUES (?, ?)",
               (request.form['name'], int(request.form['cost'])))
 
     conn.commit()
